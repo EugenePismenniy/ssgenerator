@@ -1,6 +1,6 @@
 import unittest
 
-from textnode import TextNode, TextType
+from textnode import TextNode, TextType, split_nodes_delimiter
 
 
 class TestTextNode(unittest.TestCase):
@@ -28,6 +28,56 @@ class TestTextNode(unittest.TestCase):
         self.assertEqual(node.text_type, TextType.LINK)
         self.assertEqual(node.url, "https://google.com")
      
+    def test_split_nodes_delimiter_bold(self):
+
+        node = TextNode("This is text with a **bolded phrase** in the middle", TextType.TEXT)
+        new_nodes = split_nodes_delimiter([node], "**", TextType.BOLD)
+
+        print("new_nodes:", new_nodes)
+
+        self.assertListEqual(new_nodes, [
+            TextNode("This is text with a ", TextType.TEXT),
+            TextNode("bolded phrase", TextType.BOLD),
+            TextNode(" in the middle", TextType.TEXT)
+        ])
+
+    def test_split_nodes_delimiter_not_found(self):
+        
+        node = TextNode("This is text with a **bolded phrase* in the middle", TextType.TEXT)
+        
+        with self.assertRaisesRegex(ValueError, "a matching closing delimiter is not found"):
+            split_nodes_delimiter([node], "**", TextType.BOLD)
+
+    def test_split_nodes_delimiter_multiple_delimeters(self):
+
+        node = TextNode("This is text with a **bolded phrase** in the middle **bolded phrase 2**", TextType.TEXT)
+        new_nodes = split_nodes_delimiter([node], "**", TextType.BOLD)
+
+        self.assertListEqual(new_nodes, [
+            TextNode("This is text with a ", TextType.TEXT),
+            TextNode("bolded phrase", TextType.BOLD),
+            TextNode(" in the middle ", TextType.TEXT),
+            TextNode("bolded phrase 2", TextType.BOLD),
+        ])
+
+    def test_split_nodes_delimiter_multiple_input_nodes(self):
+        node1 = TextNode("This is text with a `code block` word", TextType.TEXT)
+        node2 = TextNode("This is text with a **bolded phrase** in the middle", TextType.TEXT)
+        node3 = TextNode("code block", TextType.CODE)
+
+        new_nodes = split_nodes_delimiter([
+            TextNode("This is text with a `code block` word", TextType.TEXT), 
+            TextNode("This is text with a **bolded phrase** in the middle", TextType.TEXT),
+            TextNode("code block", TextType.CODE)
+        ], "**", TextType.BOLD)
+
+        self.assertListEqual(new_nodes, [
+            TextNode("This is text with a `code block` word", TextType.TEXT), 
+            TextNode("This is text with a ", TextType.TEXT),
+            TextNode("bolded phrase", TextType.BOLD),
+            TextNode(" in the middle", TextType.TEXT),
+            TextNode("code block", TextType.CODE)
+        ])
 
 
 if __name__ == "__main__":
