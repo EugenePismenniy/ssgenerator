@@ -1,6 +1,7 @@
 import unittest
 
-from textnode import TextNode, TextType, split_nodes_delimiter
+from textnode import TextNode, TextType
+from textnode import split_nodes_delimiter, extract_markdown_images, extract_markdown_links
 
 
 class TestTextNode(unittest.TestCase):
@@ -79,6 +80,33 @@ class TestTextNode(unittest.TestCase):
             TextNode("code block", TextType.CODE)
         ])
 
+
+    def test_extract_markdown_images(self):
+        matches = extract_markdown_images(
+            "This is text with a ![rick roll](https://i.imgur.com/aKaOqIh.gif) and ![obi wan](https://i.imgur.com/fJRm4Vk.jpeg)"
+        )
+        self.assertListEqual([
+            ("rick roll", "https://i.imgur.com/aKaOqIh.gif"),
+            ("obi wan", "https://i.imgur.com/fJRm4Vk.jpeg")
+        ], matches)
+
+    def test_extract_markdown_images_no_images(self):
+        matches = extract_markdown_images(
+            "This is a simple text"
+        )
+        self.assertListEqual([], matches)
+
+    def test_extract_markdown_images_wrong_format(self):
+        matches = extract_markdown_images(
+            "This is text with a [rick roll](https://i.imgur.com/aKaOqIh.gif)"
+        )
+        self.assertListEqual([], matches)
+
+    def test_extract_markdown_links(self):
+        matches = extract_markdown_links(
+            "This is text with a link [to boot dev](https://www.boot.dev) and [to youtube](https://www.youtube.com/@bootdotdev)"
+        )
+        self.assertListEqual([("to boot dev", "https://www.boot.dev"), ("to youtube", "https://www.youtube.com/@bootdotdev")], matches)
 
 if __name__ == "__main__":
     unittest.main()
