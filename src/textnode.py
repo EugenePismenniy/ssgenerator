@@ -62,3 +62,56 @@ def extract_markdown_images(text):
 
 def extract_markdown_links(text):
     return re.findall(r"(?<!!)\[([^\[\]]*)\]\(([^\(\)]*)\)", text)
+
+def split_nodes_object(old_nodes, text_type, extractor, md_obj_creator):
+    
+    new_nodes = []
+
+    for old_node in old_nodes:
+
+        if old_node.text_type != TextType.TEXT:
+            new_nodes.append(old_node)
+            continue
+
+        tuples = extractor(old_node.text)
+        if len(tuples) == 0:
+            new_nodes.append(old_node)
+            continue
+
+        text = old_node.text
+
+        for (md_text, md_link) in tuples:
+
+            md_obj = md_obj_creator(md_text, md_link)
+
+            sections = text.split(md_obj, 1)
+
+            if sections[0] != '':
+                new_nodes.append(TextNode(sections[0], TextType.TEXT))
+            
+            if len(sections) == 1:
+                break
+
+            new_nodes.append(TextNode(md_text, text_type, md_link))
+            text = sections[1]
+
+        if text != '':
+            new_nodes.append(TextNode(text, TextType.TEXT))
+
+    return new_nodes
+
+def split_nodes_image(old_nodes):
+    return split_nodes_object(
+        old_nodes, 
+        TextType.IMAGE, 
+        extract_markdown_images, 
+        lambda text, link: f"![{text}]({link})"
+    )
+
+def split_nodes_link(old_nodes):
+    return split_nodes_object(
+        old_nodes, 
+        TextType.LINK, 
+        extract_markdown_links, 
+        lambda text, link: f"[{text}]({link})"
+    )
