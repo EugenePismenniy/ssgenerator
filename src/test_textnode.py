@@ -3,13 +3,15 @@ import unittest
 from textnode import (
     TextNode, 
     TextType,
+    BlockType,
     split_nodes_delimiter, 
     extract_markdown_images, 
     extract_markdown_links, 
     split_nodes_image, 
     split_nodes_link,
     text_to_textnodes,
-    markdown_to_blocks
+    markdown_to_blocks,
+    block_to_block_type
 )
 
 
@@ -232,6 +234,45 @@ This is the same paragraph on a new line
                 "- This is a list\n- with items",
             ],
         )
+
+
+    def test_block_to_block_type(self):
+        test_cases = [
+        ("# Head 1", BlockType.HEADING),
+        ("## Head 2", BlockType.HEADING),
+        ("### Head 3", BlockType.HEADING),
+        ("#### Head 4", BlockType.HEADING),
+        ("##### Head 5", BlockType.HEADING),
+        ("###### Head 6", BlockType.HEADING),
+        ("####### wrong head", BlockType.PASSPARAGRAPH),
+        ("#wrong head", BlockType.PASSPARAGRAPH),
+        ("""This is another paragraph with _italic_ text and `code` here
+This is the same paragraph on a new line""", BlockType.PASSPARAGRAPH),
+        (""">This is another paragraph
+>This is the same paragraph on a new line""", BlockType.QUOTE),
+        (""">This is another paragraph
+This is the same paragraph on a new line""", BlockType.PASSPARAGRAPH),
+        ("""- This is another paragraph
+- This is the same paragraph on a new line""", BlockType.UNORDERED_LIST),
+        ("""-This is another paragraph
+-This is the same paragraph on a new line""", BlockType.PASSPARAGRAPH),
+        ("""1. This is another paragraph
+2. This is the same paragraph on a new line
+3. This is the same paragraph on a new line""", BlockType.ORDERED_LIST),
+        ("""1. This is another paragraph
+1. This is the same paragraph on a new line
+1. This is the same paragraph on a new line""", BlockType.PASSPARAGRAPH),
+("""```    for i in range(len(lines)):
+        if lines[i].startswith(f"{i+1}. "):
+            k += 1
+        else:
+            break```""", BlockType.CODE)
+        ]
+
+        for test_case in test_cases:
+            block_type = block_to_block_type(test_case[0])
+            self.assertEqual(block_type, test_case[1])
+
 
 if __name__ == "__main__":
     unittest.main()

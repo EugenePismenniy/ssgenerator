@@ -1,6 +1,14 @@
 from enum import Enum
 import re
 
+class BlockType(Enum):
+    PASSPARAGRAPH = "passparagraph"
+    HEADING = "heading"
+    CODE = "code"
+    QUOTE = "quote"
+    UNORDERED_LIST = "unordered_list"
+    ORDERED_LIST = "ordered_list"
+
 class TextType(Enum):
     TEXT = "text"
     BOLD = "bold"
@@ -139,3 +147,31 @@ def markdown_to_blocks(markdown):
         )
     )
 
+def block_to_block_type(text):
+
+    if (text.startswith("# ") or text.startswith("## ") or text.startswith("### ") or 
+        text.startswith("#### ") or text.startswith("##### ") or text.startswith("###### ")):
+        return BlockType.HEADING
+    
+    if (text.startswith("```") and text.endswith("```")):
+        return BlockType.CODE
+    
+    lines = text.split("\n")
+    if len(list(filter(lambda l: l.startswith(">") ,lines))) == len(lines):
+        return BlockType.QUOTE
+
+    if len(list(filter(lambda l: l.startswith("- ") ,lines))) == len(lines):
+        return BlockType.UNORDERED_LIST
+    
+    k = 0
+    for i in range(len(lines)):
+        if lines[i].startswith(f"{i+1}. "):
+            k += 1
+        else:
+            break
+    
+    if k == len(lines):
+        return BlockType.ORDERED_LIST
+
+
+    return BlockType.PASSPARAGRAPH
