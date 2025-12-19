@@ -1,6 +1,13 @@
 
 from textnode import TextType
 
+from textnode import (
+    BlockType,
+    markdown_to_blocks,
+    block_to_block_type,
+    text_to_textnodes
+)
+
 class HTMLNode:
     
     def __init__(self, tag = None, value = None, children = None, props = None):
@@ -92,3 +99,67 @@ def text_node_to_html_node(text_node):
         return LeafNode("img", "", {"src": text_node.url, "alt": text_node.text})
 
     raise Exception()
+
+
+def markdown_to_html_node(markdown):
+
+    blocks = markdown_to_blocks(markdown)
+    children = []
+
+    for block in blocks:
+
+        block_type = block_to_block_type(block)
+
+        if block_type == BlockType.CODE:
+            children.append(ParentNode("pre", [
+                LeafNode("code", block[3:-3].lstrip())    
+            ]))
+        
+        if block_type == BlockType.PASSPARAGRAPH:
+
+            children.append(ParentNode("p", 
+                list(map(text_node_to_html_node, text_to_textnodes(block.strip())))
+            ))
+
+        if block_type == BlockType.HEADING:
+
+            i = block.index(' ')
+            children.append(ParentNode(f"h{len(block[:i])}", 
+                list(map(text_node_to_html_node, text_to_textnodes(block[i+1:].strip())))
+            ))
+
+        if block_type == BlockType.QUOTE:
+
+            text = "\n".join(map(lambda l: l[2:], block.split("\n")))
+
+            children.append(ParentNode("blockquote", 
+                list(map(text_node_to_html_node, text_to_textnodes(text)))
+            ))
+
+
+        if block_type == BlockType.ORDERED_LIST:
+
+            c = list(map(
+                lambda tn: ParentNode("li", list(map(text_node_to_html_node, tn))),
+                map(
+                    text_to_textnodes, 
+                    map(lambda l: l[l.index(". ")+2:] , block.split("\n"))
+                )
+            ))
+
+            children.append(ParentNode("ol", c))
+
+        if block_type == BlockType.UNORDERED_LIST:
+            c = list(map(
+                lambda tn: ParentNode("li", list(map(text_node_to_html_node, tn))),
+                map(
+                    text_to_textnodes, 
+                    map(lambda l: l[2:] , block.split("\n"))
+                )
+            ))
+
+            children.append(ParentNode("ul", c))
+
+
+    return ParentNode("div", children)
+    

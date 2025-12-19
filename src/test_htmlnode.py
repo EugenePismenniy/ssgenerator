@@ -1,6 +1,12 @@
 import unittest
 
-from htmlnode import HTMLNode, LeafNode, ParentNode, text_node_to_html_node
+from htmlnode import (
+    HTMLNode, 
+    LeafNode, 
+    ParentNode, 
+    text_node_to_html_node, 
+    markdown_to_html_node
+)
 from textnode import TextNode, TextType
 
 class TestHTMLNode(unittest.TestCase):
@@ -131,6 +137,110 @@ class TestHTMLNode(unittest.TestCase):
         self.assertEqual(html_node.value, "")
         self.assertDictEqual(html_node.props, {"src": "/image.jpg", "alt": "This is a image node"})
 
+
+    def test_codeblock(self):
+        md = """
+```
+This is text that _should_ remain
+the **same** even with inline stuff
+```
+"""
+
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+
+        self.assertEqual(
+            html,
+            "<div><pre><code>This is text that _should_ remain\nthe **same** even with inline stuff\n</code></pre></div>",
+        )
+
+
+    def test_paragraphs(self):
+        md = """
+This is **bolded** paragraph
+text in a p
+tag here
+
+This is another paragraph with _italic_ text and `code` here
+
+"""
+
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+
+        self.assertEqual(
+            html,
+            "<div><p>This is <b>bolded</b> paragraph\ntext in a p\ntag here</p><p>This is another paragraph with <i>italic</i> text and <code>code</code> here</p></div>",
+        )
+
+
+    def test_heading(self):
+        md = """
+# This is text that _should_ remain
+
+### the **same** even with inline stuff
+"""
+
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+
+        self.assertEqual(
+            html,
+            "<div><h1>This is text that <i>should</i> remain</h1><h3>the <b>same</b> even with inline stuff</h3></div>",
+        )
+
+
+    def test_quote(self):
+        md = """
+> This is **bolded** paragraph
+> text in a p
+> tag here
+> This is another paragraph with _italic_ text and `code` here
+
+"""
+
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+
+        self.assertEqual(
+            html,
+            "<div><blockquote>This is <b>bolded</b> paragraph\ntext in a p\ntag here\nThis is another paragraph with <i>italic</i> text and <code>code</code> here</blockquote></div>",
+        )
+
+
+    def test_ordered_list(self):
+        md = """
+1. This is **bolded** paragraph
+2. text in a p
+3. tag here
+4. This is another paragraph with _italic_ text and `code` here
+
+"""
+
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+
+        self.assertEqual(
+            html,
+            "<div><ol><li>This is <b>bolded</b> paragraph</li><li>text in a p</li><li>tag here</li><li>This is another paragraph with <i>italic</i> text and <code>code</code> here</li></ol></div>",
+        )
+
+    def test_unordered_list(self):
+        md = """
+- This is **bolded** paragraph
+- text in a p
+- tag here
+- This is another paragraph with _italic_ text and `code` here
+
+"""
+
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+
+        self.assertEqual(
+            html,
+            "<div><ul><li>This is <b>bolded</b> paragraph</li><li>text in a p</li><li>tag here</li><li>This is another paragraph with <i>italic</i> text and <code>code</code> here</li></ul></div>",
+        )
 
 if __name__ == "__main__":
     unittest.main()
