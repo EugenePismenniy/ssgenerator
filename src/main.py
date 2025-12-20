@@ -1,8 +1,7 @@
-from textnode import TextNode, TextType
-
+from file_utils import replace_files, clear_dir
 
 def main():
-    text_node = TextNode("This is some anchor text", TextType.LINK, "https://www.boot.dev")
-    print(text_node)
+
+    replace_files("static", "public")
 
 main()
