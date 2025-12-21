@@ -12,7 +12,7 @@ def extract_title(markdown):
     raise Exception("No title found")
 
 
-def generate_page(from_path, template_path, dest_path):
+def generate_page(from_path, template_path, dest_path, basepath):
     
     print(f"Generating page from {from_path} to {dest_path} using {template_path}")
     
@@ -28,7 +28,11 @@ def generate_page(from_path, template_path, dest_path):
 
     page_title = extract_title(markdown)
 
-    page = template.replace("{{ Title }}", page_title).replace("{{ Content }}", html)
+    page = template.replace("{{ Title }}", page_title)
+    page = page.replace("{{ Content }}", html)
+    page = page.replace('href="/', f'href="{basepath}')
+    page = page.replace('src="/', f'src="{basepath}')
+    
 
     dest_path_dir = os.path.dirname(dest_path)
     if dest_path_dir != '':
@@ -38,7 +42,7 @@ def generate_page(from_path, template_path, dest_path):
         f.write(page)
 
 
-def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
+def generate_pages_recursive(dir_path_content, template_path, dest_dir_path, basepath):
 
     for f in os.listdir(dir_path_content):
 
@@ -47,6 +51,6 @@ def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
 
         if os.path.isfile(f1) and f1.endswith(".md"):
             f2 = f"{f2[:-3]}.html"
-            generate_page(f1, template_path, f2)
+            generate_page(f1, template_path, f2, basepath)
         elif os.path.isdir(f1):
-            generate_pages_recursive(f1, template_path, f2)
+            generate_pages_recursive(f1, template_path, f2, basepath)
