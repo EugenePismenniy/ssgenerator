@@ -6,8 +6,8 @@ def main():
 
     basepath = sys.argv[1] if len(sys.argv) > 1 else "/"
 
-    replace_files("static", "public")
-    generate_pages_recursive("content", "template.html", "public", basepath)
+    replace_files("static", "docs")
+    generate_pages_recursive("content", "template.html", "docs", basepath)
 
 
 main()
