@@ -1,4 +1,4 @@
-import os
+import os, shutil
 from htmlnode import markdown_to_html_node
 
 def extract_title(markdown):
@@ -38,3 +38,15 @@ def generate_page(from_path, template_path, dest_path):
         f.write(page)
 
 
+def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
+
+    for f in os.listdir(dir_path_content):
+
+        f1 = os.path.join(dir_path_content, f)
+        f2 = os.path.join(dest_dir_path, f)
+
+        if os.path.isfile(f1) and f1.endswith(".md"):
+            f2 = f"{f2[:-3]}.html"
+            generate_page(f1, template_path, f2)
+        elif os.path.isdir(f1):
+            generate_pages_recursive(f1, template_path, f2)
